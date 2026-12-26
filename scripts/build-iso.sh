@@ -24,6 +24,10 @@ mkdir -p "$PROFILE_BUILD" "$OUT_DIR"
 cp -a "$RELENG_DIR/." "$PROFILE_BUILD/"
 cp -a "$ROOT_DIR/archiso/." "$PROFILE_BUILD/"
 
+# Keep live boot responsive if the VM cannot reach an NTP server.
+# systemd-timesyncd remains enabled and can synchronize in the background.
+rm -f "$PROFILE_BUILD/airootfs/etc/systemd/system/sysinit.target.wants/systemd-time-wait-sync.service"
+
 # Brand GRUB and Syslinux menu entries for XOSProto1
 if [ -f "$PROFILE_BUILD/grub/grub.cfg" ]; then
     sed -i 's/Arch Linux install medium/XOSProto1 (Arch + Xkernel + PXDE)/g' "$PROFILE_BUILD/grub/grub.cfg"
@@ -71,4 +75,3 @@ else
     sudo mkarchiso -v -w "$WORK_DIR" -o "$OUT_DIR" "$PROFILE_BUILD"
 fi
 echo "Done! ISO output in: $OUT_DIR"
-
