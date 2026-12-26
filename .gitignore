@@ -1,0 +1,13 @@
+# Build artifacts & large ISO images
+XOSProto1/out/
+*.iso
+*.img
+*.vdi
+*.vmdk
+*.o
+*.EFI
+xkernel/daemon/xkerneld
+__pycache__/
+*.pyc
+.DS_Store
+Thumbs.db

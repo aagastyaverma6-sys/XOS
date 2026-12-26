@@ -1,0 +1,10 @@
+NAME="XOS"
+PRETTY_NAME="XOSProto1 (Arch + Xkernel + PXDE)"
+ID=xos
+ID_LIKE=arch
+VERSION_ID="Proto1"
+HOME_URL="https://xpplang.vercel.app"
+XOS_KERNEL="Xkernel + Linux"
+XOS_DE="PXDE"
+XOS_LANG="xpplang"
+

@@ -1,0 +1,214 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PXDE — Real Liquid Glass (XOSProto1)</title>
+  <link rel="icon" type="image/svg+xml" href="../../assets/xos-logo.svg" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body data-wallpaper="aurora" data-variant="regular">
+  <!-- WebGL2 Real-Time Liquid Glass Optical Canvas (Refraction, Dispersion, Specular, Bleed) -->
+  <canvas id="glassCanvas"></canvas>
+
+  <!-- SVG Elastic Gooey Morphing Filter -->
+  <svg class="svg-filters" aria-hidden="true">
+    <defs>
+      <filter id="liquid-goo">
+        <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
+        <feColorMatrix in="blur" mode="matrix"
+          values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 18 -7" result="goo" />
+        <feComposite in="SourceGraphic" in2="goo" operator="atop" />
+      </filter>
+    </defs>
+  </svg>
+
+  <!-- Scrollable Desktop / App Preview Canvas (demonstrates scroll-aware shrinking & lens refraction) -->
+  <main class="scroll-workspace" id="scrollWorkspace" data-lg-backdrop>
+    <div class="hero-widget glass-layer-stack" data-glass-surface>
+      <div class="widget-layer-back"></div>
+      <div class="widget-layer-front">
+        <div class="widget-time" id="heroClock">15:34</div>
+        <div class="widget-sub">XOSProto1 · Dual-Kernel (Xkernel + Arch Linux) · PXDE</div>
+      </div>
+    </div>
+    <div class="scroll-spacer">
+      <div class="demo-card" data-glass-surface>
+        <h3>Scroll to Test Scroll-Aware Shrinking</h3>
+        <p>Scroll down to collapse the Top Pill and Bottom Dock into compact liquid droplets; scroll up to expand them. Move your cursor across any pill to see real-time specular light glide and RGB edge dispersion.</p>
+      </div>
+    </div>
+  </main>
+
+  <!-- 1. TOP-LEFT PILL: System Pulse & Xkernel Monitor -->
+  <aside class="pill corner-pill top-left" id="pillTopLeft" data-glass-surface data-draggable>
+    <div class="pill-compact" onclick="togglePanel('panelTopLeft', event)">
+      <span class="pulse-dot"></span>
+      <span class="pill-label">Xkernel</span>
+      <span class="pill-metric" id="cpuMetric">4%</span>
+    </div>
+    <div class="pill-popover" id="panelTopLeft" data-glass-surface>
+      <div class="popover-title">Dual-Kernel Telemetry</div>
+      <div class="stat-row"><span>OS Version</span><strong>XOSProto1</strong></div>
+      <div class="stat-row"><span>Primary</span><strong>Xkernel 0.1 (x86_64)</strong></div>
+      <div class="stat-row"><span>Host / Pkg</span><strong>Linux + pacman</strong></div>
+      <div class="stat-row"><span>CPU Load</span><strong id="cpuDetail">4.0%</strong></div>
+      <div class="stat-row"><span>Memory</span><strong id="ramDetail">512 / 4096 MB</strong></div>
+      <div class="btn-row">
+        <button class="glass-btn" onclick="launchApp('kitty -e htop')">Monitor</button>
+        <button class="glass-btn danger" onclick="launchApp('systemctl poweroff')">Power</button>
+      </div>
+    </div>
+  </aside>
+
+  <!-- 2. TOP PILL (CENTER): macOS-style Menu Bar (Expands on Hover, Shrinks on Scroll) -->
+  <header class="pill top-pill" id="pillTop" data-glass-surface>
+    <div class="top-pill-compact">
+      <span class="xos-logo"><img src="../../assets/xos-logo.svg" alt="XOS" class="xos-logo-img" /> XOS</span>
+      <span class="active-app" id="activeAppName">PXDE</span>
+      <span class="clock" id="clockCompact">15:34</span>
+    </div>
+    <div class="top-pill-expanded">
+      <span class="xos-logo"><img src="../../assets/xos-logo.svg" alt="XOS" class="xos-logo-img" /> XOS</span>
+      <nav class="menu-items">
+        <button class="menu-item" onclick="launchApp('kitty')">File</button>
+        <button class="menu-item">Edit</button>
+        <button class="menu-item" onclick="togglePanel('panelTopRight', event)">View</button>
+        <button class="menu-item" onclick="togglePanel('panelTopLeft', event)">Xkernel</button>
+        <button class="menu-item" onclick="togglePanel('panelBottomLeft', event)">X++</button>
+        <button class="menu-item">Help</button>
+      </nav>
+      <div class="menu-right">
+        <span class="badge-xpp">xpplang ready</span>
+        <span class="clock" id="clockExpanded">Sat Dec 26 · 15:34</span>
+      </div>
+    </div>
+  </header>
+
+  <!-- 3. TOP-RIGHT PILL: Full Liquid Glass Studio & Control Center -->
+  <aside class="pill corner-pill top-right" id="pillTopRight" data-glass-surface data-draggable>
+    <div class="pill-compact" onclick="togglePanel('panelTopRight', event)">
+      <span class="pill-icon">◈</span>
+      <span class="pill-label">Liquid Glass Studio</span>
+    </div>
+    <div class="pill-popover right-aligned studio-popover" id="panelTopRight" data-glass-surface>
+      <div class="popover-title">Liquid Glass Studio (All Features)</div>
+
+      <div class="studio-section">Glass Engine</div>
+      <div class="btn-row">
+        <button class="glass-btn primary" id="btnEngXGlass" onclick="setEngine('xglass')">XGlass (Built-in)</button>
+        <button class="glass-btn" id="btnEngLgDev" onclick="setEngine('liquidglass_dev')">liquidglass.dev</button>
+      </div>
+      <div class="engine-status" id="engineStatus">Active: XGlass WebGL2 Optical Engine</div>
+
+      <div class="studio-section">Optical &amp; Rendering</div>
+      <label class="slider-row"><span>Lens Refraction (IOR <em id="valIor">1.48</em>)</span><input type="range" id="ctrlIor" min="1.00" max="2.10" step="0.02" value="1.48" /></label>
+      <label class="slider-row"><span>RGB Dispersion (<em id="valDisp">0.65</em>)</span><input type="range" id="ctrlDisp" min="0.00" max="2.00" step="0.05" value="0.65" /></label>
+      <label class="slider-row"><span>Specular Glint (<em id="valSpec">0.72</em>)</span><input type="range" id="ctrlSpec" min="0.00" max="1.50" step="0.04" value="0.72" /></label>
+      <label class="slider-row"><span>Material Thickness (<em id="valThick">18</em>px)</span><input type="range" id="ctrlThick" min="4" max="42" value="18" /></label>
+      <label class="slider-row"><span>Ambient Light Bleed (<em id="valBleed">0.55</em>)</span><input type="range" id="ctrlBleed" min="0.00" max="1.00" step="0.05" value="0.55" /></label>
+      <label class="slider-row"><span>Transparency / Frost (<em id="valTrans">0.22</em>)</span><input type="range" id="ctrlTrans" min="0.04" max="0.85" step="0.02" value="0.22" /></label>
+      <label class="slider-row"><span>Blur Depth (<em id="valBlur">24</em>px)</span><input type="range" id="ctrlBlur" min="0" max="48" value="24" /></label>
+
+      <div class="studio-section">Geometry &amp; Variants</div>
+      <label class="slider-row"><span>Concentric Outer Radius (<em id="valRadius">30</em>px)</span><input type="range" id="ctrlRadius" min="12" max="40" value="30" /></label>
+      <div class="btn-row">
+        <button class="glass-btn primary" id="btnVarRegular" onclick="setVariant('regular')">Regular</button>
+        <button class="glass-btn" id="btnVarClear" onclick="setVariant('clear')">Clear</button>
+      </div>
+      <div class="btn-row">
+        <button class="glass-btn" onclick="setWallpaper('aurora')">Aurora</button>
+        <button class="glass-btn" onclick="setWallpaper('obsidian')">Obsidian</button>
+        <button class="glass-btn" onclick="setWallpaper('sunset')">Solar</button>
+      </div>
+
+      <div class="studio-section">Motion &amp; Accessibility</div>
+      <label class="toggle-row"><input type="checkbox" id="chkElastic" checked /><span>Elastic Morphing</span></label>
+      <label class="toggle-row"><input type="checkbox" id="chkOrigin" checked /><span>Origin-Based Expansion</span></label>
+      <label class="toggle-row"><input type="checkbox" id="chkScroll" checked /><span>Scroll-Aware Shrinking</span></label>
+      <label class="toggle-row"><input type="checkbox" id="chkTint" checked /><span>Content-Aware Tinting</span></label>
+      <label class="toggle-row"><input type="checkbox" id="chkA11yTrans" /><span>A11y: Reduced Transparency</span></label>
+      <label class="toggle-row"><input type="checkbox" id="chkA11yContrast" /><span>A11y: Increased Contrast</span></label>
+      <label class="toggle-row"><input type="checkbox" id="chkA11yMotion" /><span>A11y: Reduced Motion</span></label>
+    </div>
+  </aside>
+
+  <!-- 4. BOTTOM-LEFT PILL: X++ (xpplang) Live Scratchpad -->
+  <aside class="pill corner-pill bottom-left" id="pillBottomLeft" data-glass-surface data-draggable>
+    <div class="pill-compact" onclick="togglePanel('panelBottomLeft', event)">
+      <span class="pill-icon">λ</span>
+      <span class="pill-label">X++ Live</span>
+    </div>
+    <div class="pill-popover bottom-anchored" id="panelBottomLeft" data-glass-surface>
+      <div class="popover-title">X++ (xpplang) Scratchpad</div>
+      <textarea id="xppCode" spellcheck="false"># XOSProto1 Native X++
+print("Hello from X++ on XOSProto1!")
+</textarea>
+      <div class="btn-row">
+        <button class="glass-btn primary" onclick="runXpp()">Run X++</button>
+        <button class="glass-btn" onclick="launchApp('kitty -e xpp')">Open REPL</button>
+      </div>
+      <pre class="xpp-out" id="xppOutput">Ready.</pre>
+    </div>
+  </aside>
+
+  <!-- 5. BOTTOM PILL (CENTER): Multi-Layered Liquid Glass Dock -->
+  <footer class="pill bottom-pill" id="pillBottom" data-glass-surface>
+    <button class="dock-item multi-layer-icon" title="Zsh Terminal (Kitty)" onclick="launchApp('kitty -e zsh')">
+      <span class="icon-back"></span><span class="icon-front">⌘</span><em>Zsh</em>
+    </button>
+    <button class="dock-item multi-layer-icon" title="XOS Files" onclick="openQuickApp('files', event)">
+      <span class="icon-back"></span><span class="icon-front">▤</span><em>Files</em>
+    </button>
+    <button class="dock-item multi-layer-icon" title="X++ Studio" onclick="togglePanel('panelBottomLeft', event)">
+      <span class="icon-back"></span><span class="icon-front">X++</span><em>xpplang</em>
+    </button>
+    <button class="dock-item multi-layer-icon" title="Pacman Store" onclick="openQuickApp('store', event)">
+      <span class="icon-back"></span><span class="icon-front">⬢</span><em>Store</em>
+    </button>
+    <button class="dock-item multi-layer-icon" title="XOS Settings" onclick="openQuickApp('settings', event)">
+      <span class="icon-back"></span><span class="icon-front">⚙</span><em>Settings</em>
+    </button>
+    <button class="dock-item multi-layer-icon" title="Install XOS (xosinstall)" onclick="openQuickApp('installer', event)">
+      <span class="icon-back"></span><span class="icon-front">⬇</span><em>Install</em>
+    </button>
+    <button class="dock-item multi-layer-icon" title="Liquid Glass Studio" onclick="togglePanel('panelTopRight', event)">
+      <span class="icon-back"></span><span class="icon-front">◈</span><em>Glass</em>
+    </button>
+  </footer>
+
+  <!-- Quick System App Liquid Glass Window -->
+  <section class="app-window" id="appWindow" data-glass-surface>
+    <div class="app-window-bar">
+      <strong id="appWindowTitle">XOS App</strong>
+      <button class="glass-btn" style="flex:0 0 auto;padding:4px 10px;" onclick="closeQuickApp()">✕</button>
+    </div>
+    <div class="app-window-body" id="appWindowBody"></div>
+  </section>
+
+  <!-- 6. BOTTOM-RIGHT PILL: Workspaces, DE Switcher & Alerts -->
+  <aside class="pill corner-pill bottom-right" id="pillBottomRight" data-glass-surface data-draggable>
+    <div class="pill-compact" onclick="togglePanel('panelBottomRight', event)">
+      <span class="pill-label">WS 1</span>
+      <span class="pill-metric">PXDE</span>
+    </div>
+    <div class="pill-popover right-aligned bottom-anchored" id="panelBottomRight" data-glass-surface>
+      <div class="popover-title">Workspaces &amp; DE</div>
+      <div class="btn-row">
+        <button class="glass-btn primary">WS 1</button>
+        <button class="glass-btn">WS 2</button>
+        <button class="glass-btn">WS 3</button>
+      </div>
+      <div class="stat-row" style="margin-top:10px;">
+        <span>Active DE</span><strong>PXDE (Pill X)</strong>
+      </div>
+      <div class="stat-row">
+        <span>Engine</span><strong>WebGL2 Liquid Glass</strong>
+      </div>
+    </div>
+  </aside>
+
+  <script src="liquid-glass.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>

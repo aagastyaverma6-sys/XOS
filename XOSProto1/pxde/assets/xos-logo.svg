@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 256 256" width="256" height="256">
+  <defs>
+    <linearGradient id="xosBg" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#0f172a"/>
+      <stop offset="50%" stop-color="#1e293b"/>
+      <stop offset="100%" stop-color="#020617"/>
+    </linearGradient>
+    <linearGradient id="xosGlass" x1="15%" y1="10%" x2="85%" y2="90%">
+      <stop offset="0%" stop-color="#7dd3fc"/>
+      <stop offset="48%" stop-color="#a855f7"/>
+      <stop offset="100%" stop-color="#34d399"/>
+    </linearGradient>
+    <linearGradient id="xosSpec" x1="0%" y1="0%" x2="0%" y2="100%">
+      <stop offset="0%" stop-color="#ffffff" stop-opacity="0.75"/>
+      <stop offset="100%" stop-color="#ffffff" stop-opacity="0.05"/>
+    </linearGradient>
+    <filter id="xosGlow" x="-20%" y="-20%" width="140%" height="140%">
+      <feGaussianBlur stdDeviation="6" result="blur"/>
+      <feMerge>
+        <feMergeNode in="blur"/>
+        <feMergeNode in="SourceGraphic"/>
+      </feMerge>
+    </filter>
+  </defs>
+
+  <!-- Outer Concentric Squircle -->
+  <rect x="12" y="12" width="232" height="232" rx="64" fill="url(#xosBg)" stroke="url(#xosSpec)" stroke-width="3"/>
+
+  <!-- Translucent Inner Glass Pill Ring -->
+  <rect x="28" y="28" width="200" height="200" rx="50" fill="none" stroke="url(#xosGlass)" stroke-opacity="0.35" stroke-width="2"/>
+
+  <!-- Liquid Glass X Emblem (Dual-Kernel Intersecting Ribbons) -->
+  <g filter="url(#xosGlow)">
+    <path d="M68 68 L112 68 L188 188 L144 188 Z" fill="url(#xosGlass)" opacity="0.92"/>
+    <path d="M188 68 L144 68 L68 188 L112 188 Z" fill="url(#xosSpec)" stroke="#e0f2fe" stroke-width="2"/>
+  </g>
+
+  <!-- Specular Droplet Highlight -->
+  <circle cx="128" cy="128" r="10" fill="#ffffff" opacity="0.85"/>
+</svg>
+

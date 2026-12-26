@@ -1,0 +1,22 @@
+#!/usr/bin/env bash
+# Installs X++ (xpplang) from https://github.com/aagastyaverma6-sys/XPP into /opt/xpp
+set -euo pipefail
+
+XPP_DIR="/opt/xpp"
+if [ ! -d "$XPP_DIR" ]; then
+    git clone --depth 1 https://github.com/aagastyaverma6-sys/XPP.git "$XPP_DIR"
+fi
+
+if [ -f "$XPP_DIR/install.sh" ]; then
+    bash "$XPP_DIR/install.sh"
+elif [ -f "$XPP_DIR/CMakeLists.txt" ]; then
+    cmake -S "$XPP_DIR" -B "$XPP_DIR/build" -DCMAKE_BUILD_TYPE=Release
+    cmake --build "$XPP_DIR/build" -j"$(nproc)"
+    ln -sf "$XPP_DIR/build/xpp" /usr/local/bin/xpp
+elif [ -f "$XPP_DIR/Makefile" ]; then
+    make -C "$XPP_DIR" -j"$(nproc)"
+    ln -sf "$XPP_DIR/xpp" /usr/local/bin/xpp
+fi
+
+echo "X++ (xpplang) installed at $(command -v xpp || echo '/usr/local/bin/xpp')"
+

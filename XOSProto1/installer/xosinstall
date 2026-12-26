@@ -1,0 +1,143 @@
+#!/usr/bin/env zsh
+# xosinstall - Arch-like Interactive Installer for XOSProto1 (Zsh)
+# Installs: Arch Linux Base + pacman + Xkernel + PXDE (Liquid Glass) + X++ (xpplang)
+
+set -euo pipefail
+
+RED='\033[0;31m'
+GREEN='\033[0;32m'
+CYAN='\033[0;36m'
+YELLOW='\033[1;33m'
+BOLD='\033[1m'
+NC='\033[0m'
+
+header() {
+  clear
+  echo -e "${CYAN}${BOLD}"
+  echo "  ██╗  ██╗ ██████╗ ███████╗    ██╗███╗   ██╗███████╗████████╗ █████╗ ██╗     ██╗     "
+  echo "  ╚██╗██╔╝██╔═══██╗██╔════╝    ██║████╗  ██║██╔════╝╚══██╔══╝██╔══██╗██║     ██║     "
+  echo "   ╚███╔╝ ██║   ██║███████╗    ██║██╔██╗ ██║███████╗   ██║   ███████║██║     ██║     "
+  echo "   ██╔██╗ ██║   ██║╚════██║    ██║██║╚██╗██║╚════██║   ██║   ██╔══██║██║     ██║     "
+  echo "  ██╔╝ ██╗╚██████╔╝███████║    ██║██║ ╚████║███████║   ██║   ██║  ██║███████╗███████╗"
+  echo "  ╚═╝  ╚═╝ ╚═════╝ ╚══════╝    ╚═╝╚═╝  ╚═══╝╚══════╝   ╚═╝   ╚═╝  ╚═╝╚══════╝╚══════╝"
+  echo -e "${NC}${BOLD}  XOSProto1 Arch-Based Dual-Kernel Installer (Xkernel + Linux + PXDE + X++)${NC}\n"
+}
+
+if [[ $EUID -ne 0 ]]; then
+  echo -e "${RED}Error: xosinstall must be run as root (sudo xosinstall).${NC}"
+  exit 1
+fi
+
+header
+echo -e "${YELLOW}Available Disks:${NC}"
+lsblk -d -p -o NAME,SIZE,MODEL,TRAN | grep -v "loop" || true
+echo ""
+
+read "TARGET_DISK?Enter target disk (e.g. /dev/sda or /dev/nvme0n1): "
+if [[ ! -b "$TARGET_DISK" ]]; then
+  echo -e "${RED}Invalid block device: $TARGET_DISK${NC}"
+  exit 1
+fi
+
+read "FS_TYPE?Root filesystem [ext4/btrfs] (default: ext4): "
+FS_TYPE=${FS_TYPE:-ext4}
+
+read "XOS_HOST?Hostname (default: xos): "
+XOS_HOST=${XOS_HOST:-xos}
+
+read "XOS_TZ?Timezone (default: UTC): "
+XOS_TZ=${XOS_TZ:-UTC}
+
+read "XOS_USER?Create username (default: xosuser): "
+XOS_USER=${XOS_USER:-xosuser}
+
+read -s "XOS_PASS?Password for $XOS_USER and root: "
+echo ""
+if [[ -z "$XOS_PASS" ]]; then
+  XOS_PASS="xos"
+fi
+
+echo -e "\n${RED}${BOLD}WARNING: All data on $TARGET_DISK will be erased!${NC}"
+read "CONFIRM?Type YES to begin installation: "
+[[ "$CONFIRM" == "YES" ]] || { echo "Aborted."; exit 0; }
+
+# Partitioning (GPT: 512M EFI + Rest Root)
+echo -e "${CYAN}[1/6] Partitioning $TARGET_DISK (GPT + EFI)...${NC}"
+parted -s "$TARGET_DISK" mklabel gpt
+parted -s "$TARGET_DISK" mkpart "EFI" fat32 1MiB 513MiB
+parted -s "$TARGET_DISK" set 1 esp on
+parted -s "$TARGET_DISK" mkpart "XOS_ROOT" "$FS_TYPE" 513MiB 100%
+
+if [[ "$TARGET_DISK" == *nvme* ]] || [[ "$TARGET_DISK" == *mmcblk* ]]; then
+  PART_EFI="${TARGET_DISK}p1"
+  PART_ROOT="${TARGET_DISK}p2"
+else
+  PART_EFI="${TARGET_DISK}1"
+  PART_ROOT="${TARGET_DISK}2"
+fi
+
+echo -e "${CYAN}[2/6] Formatting partitions...${NC}"
+mkfs.fat -F32 "$PART_EFI"
+if [[ "$FS_TYPE" == "btrfs" ]]; then
+  mkfs.btrfs -f "$PART_ROOT"
+else
+  mkfs.ext4 -F "$PART_ROOT"
+fi
+
+mount "$PART_ROOT" /mnt
+mkdir -p /mnt/boot/efi
+mount "$PART_EFI" /mnt/boot/efi
+
+echo -e "${CYAN}[3/6] Installing XOSProto1 base + Arch + PXDE + Zsh via pacstrap...${NC}"
+pacstrap -K /mnt \
+  base linux linux-firmware grub efibootmgr \
+  zsh zsh-completions networkmanager sudo git gcc make cmake \
+  virtualbox-guest-utils mesa vulkan-swrast \
+  hyprland wayland xorg-xwayland gtk4 libadwaita gtk4-layer-shell webkitgtk-6.0 \
+  python python-gobject kitty firefox nano
+
+echo -e "${CYAN}[4/6] Installing Xkernel, PXDE, and X++ into target system...${NC}"
+cp -f /usr/local/bin/xkerneld /mnt/usr/local/bin/xkerneld 2>/dev/null || true
+cp -f /usr/local/bin/pxde-session /mnt/usr/local/bin/pxde-session 2>/dev/null || true
+cp -f /usr/local/bin/pxde-shell /mnt/usr/local/bin/pxde-shell 2>/dev/null || true
+cp -rf /usr/local/bin/ui /mnt/usr/local/bin/ 2>/dev/null || true
+cp -rf /usr/local/bin/apps /mnt/usr/local/bin/ 2>/dev/null || true
+cp -rf /etc/pxde /mnt/etc/ 2>/dev/null || true
+cp -f /etc/systemd/system/xkerneld.service /mnt/etc/systemd/system/ 2>/dev/null || true
+cp -f /usr/local/bin/xpp-install-bootstrap /mnt/usr/local/bin/ 2>/dev/null || true
+cp -f /root/.zshrc /mnt/root/.zshrc 2>/dev/null || true
+if [[ -f /boot/EFI/XOS/XKERNEL.EFI ]]; then
+  mkdir -p /mnt/boot/efi/EFI/XOS
+  cp -f /boot/EFI/XOS/XKERNEL.EFI /mnt/boot/efi/EFI/XOS/XKERNEL.EFI
+fi
+
+genfstab -U /mnt >> /mnt/etc/fstab
+
+echo -e "${CYAN}[5/6] Configuring system, Zsh, users, and GRUB bootloader...${NC}"
+arch-chroot /mnt /bin/zsh -c "
+  ln -sf /usr/share/zoneinfo/$XOS_TZ /etc/localtime
+  hwclock --systohc
+  echo 'en_US.UTF-8 UTF-8' >> /etc/locale.gen
+  locale-gen
+  echo 'LANG=en_US.UTF-8' > /etc/locale.conf
+  echo '$XOS_HOST' > /etc/hostname
+
+  echo 'root:$XOS_PASS' | chpasswd
+  useradd -m -G wheel -s /bin/zsh '$XOS_USER'
+  echo '$XOS_USER:$XOS_PASS' | chpasswd
+  cp -f /root/.zshrc /home/$XOS_USER/.zshrc
+  chown $XOS_USER:$XOS_USER /home/$XOS_USER/.zshrc
+  echo '%wheel ALL=(ALL:ALL) ALL' > /etc/sudoers.d/10-wheel
+
+  systemctl enable NetworkManager xkerneld
+
+  grub-install --target=x86_64-efi --efi-directory=/boot/efi --bootloader-id=XOSProto1 --removable
+  grub-mkconfig -o /boot/grub/grub.cfg
+"
+
+echo -e "${CYAN}[6/6] Bootstrapping X++ (xpplang) if online...${NC}"
+arch-chroot /mnt /bin/bash -c "/usr/local/bin/xpp-install-bootstrap || true"
+
+echo -e "\n${GREEN}${BOLD}XOSProto1 installation complete!${NC}"
+echo "You can now reboot into your installed XOSProto1 system."
+

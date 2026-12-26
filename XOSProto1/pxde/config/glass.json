@@ -1,0 +1,22 @@
+{
+  "theme_name": "Liquid Crystal Pro",
+  "engine": "xglass",
+  "variant": "regular",
+  "blur_px": 24,
+  "transparency": 0.22,
+  "refraction_index": 1.48,
+  "dispersion_strength": 0.65,
+  "thickness_px": 18,
+  "specular_intensity": 0.72,
+  "ambient_bleed": 0.55,
+  "elastic_morph": true,
+  "origin_expansion": true,
+  "scroll_shrink": true,
+  "concentric_padding": 10,
+  "outer_radius": 30,
+  "content_aware_tinting": true,
+  "a11y_reduced_transparency": false,
+  "a11y_increased_contrast": false,
+  "a11y_reduced_motion": false,
+  "wallpaper": "aurora"
+}
