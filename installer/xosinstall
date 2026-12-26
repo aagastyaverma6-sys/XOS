@@ -71,6 +71,11 @@ if mountpoint -q /mnt; then
   echo "Error: /mnt is already mounted. Unmount it before installing."
   exit 1
 fi
+echo "Checking Arch package repositories before changing the disk..."
+if ! pacman -Sy --noconfirm; then
+  echo "Unable to reach the Arch repositories. Check your connection and mirror list, then retry."
+  exit 1
+fi
 echo -e "\n${RED}${BOLD}WARNING: All data on $TARGET_DISK will be erased!${NC}"
 read "CONFIRM?Type YES to begin installation: "
 [[ "$CONFIRM" == "YES" ]] || { echo "Aborted."; exit 0; }
@@ -170,4 +175,3 @@ arch-chroot /mnt /bin/bash -c "/usr/local/bin/xpp-install-bootstrap || true"
 
 echo -e "\n${GREEN}${BOLD}XOSProto1 installation complete!${NC}"
 echo "You can now reboot into your installed XOSProto1 system."
-
