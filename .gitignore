@@ -1,0 +1,9 @@
+out/
+*.iso
+*.img
+*.vdi
+*.vmdk
+*.o
+*.pyc
+__pycache__/
+xkernel/daemon/xkerneld

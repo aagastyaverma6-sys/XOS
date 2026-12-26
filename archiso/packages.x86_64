@@ -1,0 +1,55 @@
+# Base Arch + Dual-Kernel Host
+base
+linux
+linux-firmware
+mkinitcpio
+mkinitcpio-archiso
+syslinux
+grub
+efibootmgr
+pacman
+arch-install-scripts
+zsh
+zsh-completions
+parted
+dosfstools
+e2fsprogs
+btrfs-progs
+dialog
+
+# VirtualBox Guest Integration (3D/VMSVGA/Clipboard/Display)
+virtualbox-guest-utils
+mesa
+vulkan-swrast
+
+# Wayland Compositor & Real Liquid Glass Stack
+hyprland
+xdg-desktop-portal-hyprland
+wayland
+xorg-xwayland
+gtk4
+libadwaita
+gtk4-layer-shell
+webkitgtk-6.0
+python
+python-gobject
+python-cairo
+
+# Audio, Networking & Core Utilities
+networkmanager
+pipewire
+pipewire-pulse
+wireplumber
+kitty
+firefox
+nano
+git
+gcc
+make
+cmake
+sudo
+curl
+wget
+ttf-jetbrains-mono-nerd
+noto-fonts
+

@@ -1,0 +1,8 @@
+*.sh text eol=lf
+*.c text eol=lf
+*.h text eol=lf
+Makefile text eol=lf
+installer/xosinstall text eol=lf
+pxde/pxde-session text eol=lf
+xpp/xpp-install-bootstrap text eol=lf
+archiso/airootfs/root/.zshrc text eol=lf
